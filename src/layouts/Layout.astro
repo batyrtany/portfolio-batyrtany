@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width" />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <meta name="generator" content={Astro.generator} />
+        <title>Batyr Portfolio</title>
+        <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+    </head>
+    <body class="relative min-h-screen">
+        <div class="fixed inset-0 -z-20 pointer-events-none overflow-hidden" style="background-color: var(--main-bg);">
+            
+            <svg class="bg-shape absolute -top-10 -left-10 w-64 md:w-[600px] opacity-30" viewBox="0 0 200 200">
+                <path fill="var(--blue)" d="M40,-60C54,-54,67,-45,74,-32C81,-19,82,-2,78,14C74,30,65,45,52,55C39,65,22,70,5,73C-12,76,-29,77,-43,71C-57,65,-68,52,-74,37C-80,22,-81,5,-77,-11C-73,-27,-64,-42,-51,-49C-38,-56,-21,-55,-5,-58C11,-61,26,-66,40,-60Z" transform="translate(100 100)" />
+            </svg>
+
+            <svg class="bg-shape absolute top-1/3 right-[-5%] w-48 md:w-96 opacity-40" viewBox="0 0 200 200">
+                <circle cx="100" cy="100" r="70" fill="var(--yellow)" />
+            </svg>
+
+            <svg class="bg-shape absolute top-1/4 left-1/3 w-12 h-12" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="40" stroke="var(--blue)" stroke-width="8" fill="none" />
+            </svg>
+
+            <div class="bg-shape absolute bottom-1/4 right-1/4 w-8 h-8 bg-indigo-400/30 rounded-lg rotate-45"></div>
+
+            <div class="bg-shape absolute top-10 right-1/4 w-4 h-4 bg-yellow-400/50 rounded-full"></div>
+
+            <svg class="bg-shape absolute bottom-20 left-10 w-16 h-16 opacity-40" viewBox="0 0 100 100">
+                <path fill="#6366f1" d="M50 0 L61 39 L100 50 L61 61 L50 100 L39 61 L0 50 L39 39 Z" />
+            </svg>
+        </div>
+
+        <main class="relative z-10">
+            <slot />
+        </main>
+    </body>
+</html>
+
+<script>
+	import { gsap } from "gsap";
+	import { ScrollTrigger } from "gsap/ScrollTrigger";
+  
+	gsap.registerPlugin(ScrollTrigger);
+  
+	// Use a simple selector to grab all shapes
+	const shapes = document.querySelectorAll(".bg-shape");
+  
+	shapes.forEach((shape, i) => {
+	  // 1. Setup Initial State (GPU accelerated)
+	  gsap.set(shape, { force3D: true });
+  
+	  // 2. Continuous Floating (Idle)
+	  // We use a timeline so the scroll and idle animations don't fight
+	  gsap.to(shape, {
+		x: i % 2 === 0 ? 30 : -30,
+		scale: 1.05,
+		duration: 3 + i,
+		repeat: -1,
+		yoyo: true,
+		ease: "sine.inOut"
+	  });
+  
+	  // 3. Smooth Parallax
+	  gsap.to(shape, {
+		y: (i + 1) * -100,
+		rotation: i % 2 === 0 ? 45 : -45,
+		ease: "none",
+		scrollTrigger: {
+		  trigger: "body",
+		  start: "top top",
+		  end: "bottom bottom",
+		  scrub: 0.5, // Reduced from 1.5 to make it feel more responsive/less "heavy"
+		}
+	  });
+	});
+</script>
+
+<style is:global>
+:root {
+    --main-bg: #FEFFF0;
+    --blue: #BAE6FF;
+    --yellow: #FFDC58;
+}
+
+body {
+    margin: 0;
+    background-color: transparent; /* Essential for seeing the fixed div */
+    font-family: "Space Grotesk", sans-serif;
+}
+
+html {
+    background-color: var(--main-bg);
+}
+</style>
